@@ -1,0 +1,46 @@
+// CineMood — optional server-side persistence. For the shipped demo, profiles/history live in Zustand + localStorage.
+// To activate: set DATABASE_URL, run `npx prisma migrate dev`, then wire CRUD in API routes.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String            @id @default(cuid())
+  email         String?           @unique
+  name          String?
+  createdAt     DateTime          @default(now())
+  profiles      EmotionalProfile[]
+  watchEntries  WatchHistoryEntry[]
+}
+
+model EmotionalProfile {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  feeling   String
+  focus     String
+  ending    String
+  escape    String
+  pacing    String
+  heaviness String
+  createdAt DateTime @default(now())
+}
+
+model WatchHistoryEntry {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movieId      Int
+  title        String
+  posterPath   String?
+  backdropPath String?
+  moodJson     String
+  watchedAt    DateTime @default(now())
+}
